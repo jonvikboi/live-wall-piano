@@ -243,7 +243,7 @@
       renderer.domElement.setAttribute('aria-hidden', 'true');
       container.prepend(renderer.domElement);
       renderer.outputColorSpace = T.SRGBColorSpace;
-      renderer.setClearColor(0xeeeae0);
+      renderer.setClearColor(getComputedStyle(container).backgroundColor);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       scene = new T.Scene();
       camera = new T.PerspectiveCamera(32, 1, .01, 8);
@@ -533,6 +533,12 @@
         key.down = Boolean(value);
         key.el.classList.toggle('kb-down',key.down);
         key.el.setAttribute('aria-pressed',String(key.down));
+        requestRender();
+      },
+      refreshTheme() {
+        renderer?.setClearColor(getComputedStyle(container).backgroundColor);
+        score?.refreshTheme();
+        flatScore?.refreshTheme();
         requestRender();
       },
       setMapping(mapping) {

@@ -7,7 +7,10 @@
 :root {
   color-scheme: light;
   --mono: Plex, Consolas, monospace;
-  background: #eeeae0;
+  --stage: #eeeae0;
+  --ink: #8c857b;
+  --rules: #b7b0a3;
+  background: var(--stage);
 }
 * { box-sizing: border-box; }
 html, body {
@@ -82,6 +85,24 @@ html, body {
 #controls #sustain[aria-pressed="true"] { color: #214c3c; background: #dceade; border-color: #869e90; }
 #sustain[aria-pressed="true"] .pedal-light, #sustain.pedal-held .pedal-light { background: currentColor; }
 #controls :focus-visible { outline: 2px solid #406e61; outline-offset: 2px; }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --stage: #14191e;
+  --ink: #c5ccd1;
+  --rules: #75808a;
+}
+.theme-row { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; cursor: pointer; }
+#dark-mode { width: 33px; height: 19px; appearance: none; margin: 0; padding: 2px; border: 1px solid #687970; border-radius: 12px; background: #656d69; cursor: pointer; }
+#dark-mode::after { content: ''; display: block; width: 13px; height: 13px; border-radius: 50%; background: white; }
+#dark-mode:checked { background: #44785f; }
+#dark-mode:checked::after { transform: translateX(14px); }
+[data-theme="dark"] #controls { background: #242b31; color: #ecf0f1; border-color: #4a555e; }
+[data-theme="dark"] #controls :is(button, select) { background-color: #323b43; border-color: #58636c; }
+[data-theme="dark"] #controls :is(kbd, #volume-level) { color: #bcc6cd; }
+[data-theme="dark"] #controls .panel-actions { border-color: #46515a; }
+[data-theme="dark"] #controls #demo { background: #bddbcc; color: #1c3429; }
+[data-theme="dark"] #volume { accent-color: #a7d1bb; }
+[data-theme="dark"] #controls :focus-visible { outline-color: #a7d1bb; }
 .sr-only {
   position: absolute;
   width: 1px;

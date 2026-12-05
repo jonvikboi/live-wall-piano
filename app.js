@@ -19,13 +19,22 @@
   try { saved = JSON.parse(localStorage.getItem('overtone.studio') || '{}') || {}; } catch {}
   const settings = {
     instrument: 'grand',
+    dark: saved.dark !== false,
     volume: Number.isFinite(saved.volume) ? Math.min(100, Math.max(0, saved.volume)) : 75,
     labels: saved.labels !== false
   };
   function save() {
-    try { localStorage.setItem('overtone.studio', JSON.stringify({volume: settings.volume, labels: settings.labels})); } catch {}
+    try { localStorage.setItem('overtone.studio', JSON.stringify({dark: settings.dark, volume: settings.volume, labels: settings.labels})); } catch {}
   }
 
+  const themeToggle = document.getElementById('dark-mode');
+  function applyTheme() {
+    document.documentElement.dataset.theme = settings.dark ? 'dark' : 'light';
+    themeToggle.checked = settings.dark;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--stage').trim();
+  }
+  applyTheme();
   const held = new Map();
   const sources = new Map();
   const sound = window.PianoAudio.create();
@@ -131,6 +140,12 @@
   }
   document.getElementById('close-controls').addEventListener('click', togglePanel);
   demo.addEventListener('click', toggleDemo);
+  themeToggle.addEventListener('change', () => {
+    settings.dark = themeToggle.checked;
+    applyTheme();
+    keys.refreshTheme();
+    save();
+  });
   sustain.addEventListener('click', () => {
     pedalLatched = !pedalLatched;
     updatePedal();

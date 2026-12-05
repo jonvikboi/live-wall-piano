@@ -6,7 +6,7 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   cursor: grab;
-  background: #eeeae0;
+  background: var(--stage);
 }
 .kb-instrument.kb-orbiting { cursor: grabbing; }
 .kb-render, .kb-labels {

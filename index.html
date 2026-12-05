@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eeeae0">
+  <meta name="theme-color" content="#14191e">
   <title>Overtone · 3D Piano</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -35,6 +35,7 @@
       <input id="volume" type="range" min="0" max="100" value="75">
       <span id="volume-level">75%</span>
     </div>
+    <label class="theme-row">Dark mode <input id="dark-mode" type="checkbox" role="switch" checked></label>
     <div class="panel-actions">
       <button type="button" id="demo"><span class="demo-icon" aria-hidden="true"></span><span id="demo-text">Play demo</span></button>
       <button type="button" id="sustain" aria-pressed="false"><span class="pedal-light" aria-hidden="true"></span>Sustain</button>

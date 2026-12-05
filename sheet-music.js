@@ -2,14 +2,14 @@
 (() => {
   'use strict';
 
-  function scoreCanvas() {
-    const page = document.createElement('canvas');
+  function scoreCanvas(page = document.createElement('canvas')) {
     page.width = 2048;
     page.height = 360;
     const ctx = page.getContext('2d');
     const space = 15;
-    const ink = '#8c857b';
-    const rules = '#b7b0a3';
+    const theme = getComputedStyle(document.documentElement);
+    const ink = theme.getPropertyValue('--ink').trim();
+    const rules = theme.getPropertyValue('--rules').trim();
     const left = 28;
     const right = 2028;
     const bass = 267;
@@ -319,7 +319,10 @@
       glow.dispose();
       glowPlane.dispose();
     }
-    return {...stream, setView, destroy};
+    return {...stream, setView, destroy, refreshTheme() {
+      scoreCanvas(texture.image);
+      texture.needsUpdate = true;
+    }};
   }
 
   // The lightweight keyboard uses the same stroke timing if WebGL is unavailable.
@@ -357,7 +360,7 @@
     }
     resize();
     const stream = noteStream(makeBlock, placeBlock, block => block.remove());
-    return {...stream, resize, destroy() { stream.clear(); layer.remove(); staff.remove(); }};
+    return {...stream, resize, refreshTheme() { scoreCanvas(staff); }, destroy() { stream.clear(); layer.remove(); staff.remove(); }};
   }
   window.ScoreStage = {create, createFlat};
 })();
