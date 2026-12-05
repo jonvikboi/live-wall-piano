@@ -1,0 +1,10 @@
+{
+  "AppVersion": "2.0.7.4",
+  "Title": "Overtone",
+  "Desc": "A fullscreen three-octave 3D piano. Each keystroke sends a glowing note upward against a still musical score.",
+  "Thumbnail": "thumbnail.jpg",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--pause-event true",
+  "IsAbsolutePath": false
+}

@@ -1,0 +1,6 @@
+Piano key geometry copyright (c) 2025-2026 dr-inf (Florian Krohs), MIT.
+Source: https://github.com/dr-inf/piano-gl/blob/d8072994170761547f3741b1b87e9bb49a2078d5/assets/scene.gltf
+The ivory and ebony meshes were extracted, rotated, scaled, and assembled into
+36 independently named keys from C4 to B6. keyboard-model.js embeds the same
+keyboard.glb for use in offline browser and wallpaper hosts. The license is
+included in PIANO-GL-LICENSE.txt.

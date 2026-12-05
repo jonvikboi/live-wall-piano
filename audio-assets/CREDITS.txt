@@ -1,0 +1,16 @@
+Salamander Grand Piano
+
+Original Yamaha C5 grand piano recordings by Alexander Holm.
+Licensed under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+
+Original collection
+https://archive.org/details/SalamanderGrandPianoV3
+
+MP3 distribution and original credit notice
+https://github.com/Tonejs/audio/tree/master/salamander
+https://raw.githubusercontent.com/Tonejs/audio/master/salamander/README
+
+The 13 MP3 recordings from C4 through C7 are bundled as base64 in
+salamander.js. The underlying MP3 files are unchanged. The piano player
+adjusts their pitch, level, filtering, and release during playback.

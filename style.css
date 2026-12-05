@@ -1,0 +1,94 @@
+@font-face {
+  font-family: Plex;
+  src: url("fonts/plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --mono: Plex, Consolas, monospace;
+  background: #eeeae0;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#piano { position: fixed; inset: 0; }
+@font-face {
+  font-family: Instrument;
+  src: url("fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+#controls {
+  --inset: clamp(12px, 2.5vmin, 28px);
+  position: fixed;
+  right: max(var(--inset), env(safe-area-inset-right));
+  bottom: max(var(--inset), env(safe-area-inset-bottom));
+  z-index: 5;
+  width: min(304px, calc(100% - 2 * var(--inset)));
+  max-height: calc(100% - 2 * var(--inset));
+  overflow: auto;
+  padding: 18px;
+  background: #fbf9f2;
+  color: #292b29;
+  border: 1px solid #bebab0;
+  border-radius: 14px;
+  box-shadow: 0 8px 34px #221e182a, 0 2px 5px #221e180f;
+  font: 500 14px/1.4 Instrument, system-ui, sans-serif;
+  opacity: 1;
+  transition: opacity 200ms ease-in-out, visibility 0s;
+}
+#controls[inert] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #controls, #controls[inert] { transition: none; }
+}
+.panel-heading, .instrument-row, .volume-row, .panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-heading { margin-bottom: 15px; }
+.panel-heading h2 { margin: 0 auto 0 0; font: 500 22px/1.2 Georgia, serif; }
+.panel-heading kbd, #volume-level { font: 11px var(--mono); color: #5e5e57; }
+#controls button, #controls select { cursor: pointer; font: inherit; color: inherit; }
+#controls button, #instrument {
+  border: 1px solid #d3cfc5;
+  border-radius: 7px;
+  background: #f6f4ed;
+}
+#controls #close-controls { padding: 0; width: 28px; height: 28px; background: transparent; font-size: 18px; }
+#instrument { margin-left: auto; padding: 6px 8px; }
+.volume-row { margin: 14px 0 18px; }
+#volume { flex: 1; min-width: 0; cursor: pointer; accent-color: #495f56; }
+#volume-level { min-width: 4ch; text-align: right; }
+.panel-actions { border-top: 1px solid #ddd9d0; padding-top: 14px; }
+.panel-actions button {
+  flex: 1; min-height: 38px; display: flex; gap: 9px; align-items: center; justify-content: center;
+}
+#controls #demo { background: #2e3632; border-color: #2e3632; color: #fffdf5; }
+.demo-icon { border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: currentColor; }
+#demo.playing .demo-icon { border: 0; width: 9px; height: 9px; background: currentColor; }
+.pedal-light { border: 1.5px solid currentColor; width: 9px; height: 9px; border-radius: 50%; }
+#controls #sustain[aria-pressed="true"] { color: #214c3c; background: #dceade; border-color: #869e90; }
+#sustain[aria-pressed="true"] .pedal-light, #sustain.pedal-held .pedal-light { background: currentColor; }
+#controls :focus-visible { outline: 2px solid #406e61; outline-offset: 2px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
