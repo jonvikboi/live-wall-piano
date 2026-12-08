@@ -14,7 +14,7 @@
   const keyLabels = new Map(codes.map((code, i) => [i + 60, punctuation[code] || code.replace(/^(Key|Digit)/, '')]));
   const pitches = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   const noteName = midi => pitches[midi % 12] + (Math.floor(midi / 12) - 1);
-  const instruments = ['grand', 'felt', 'electric'];
+  const instruments = Object.keys(window.PianoAudio.patches);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('overtone.studio') || '{}') || {}; } catch {}
   const settings = {
@@ -43,6 +43,7 @@
   const announcement = document.getElementById('announcement');
   const panel = document.getElementById('controls');
   const instrument = document.getElementById('instrument');
+  for (const id of instruments) instrument.add(new Option(window.PianoAudio.patches[id].name, id));
   const volume = document.getElementById('volume');
   const sustain = document.getElementById('sustain');
   const demo = document.getElementById('demo');
@@ -225,7 +226,7 @@
         break;
       case 'Digit1':
         setInstrument(instruments[(instruments.indexOf(settings.instrument) + 1) % instruments.length]);
-        announcement.textContent = settings.instrument + ' piano';
+        announcement.textContent = window.PianoAudio.patches[settings.instrument].name;
         break;
       case 'Backquote':
         settings.labels = !settings.labels;

@@ -140,25 +140,6 @@
     return geometry;
   }
 
-  function glowTexture(T) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 96;
-    canvas.height = 192;
-    const ctx = canvas.getContext('2d');
-    const pixels = ctx.createImageData(canvas.width, canvas.height);
-    for (let y = 0; y < canvas.height; y++) {
-      for (let x = 0; x < canvas.width; x++) {
-        const u = Math.max(0, Math.abs((x + .5) / canvas.width * 2 - 1) - .11);
-        const v = Math.max(0, Math.abs((y + .5) / canvas.height * 2 - 1) - .70);
-        const i = (y * canvas.width + x) * 4;
-        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255;
-        pixels.data[i + 3] = 255 * Math.exp(-8 * u * u - 79 * v * v);
-      }
-    }
-    ctx.putImageData(pixels, 0, 0);
-    return new T.CanvasTexture(canvas);
-  }
-
   const speed = .135; // World metres per second, for both ends of every stroke.
 
   // One object per attack. The leading end starts on key-down, and the trailing
@@ -211,7 +192,7 @@
 
     const prism = crystalGeometry(T);
     const edges = new T.EdgesGeometry(prism, 16);
-    const glow = glowTexture(T);
+    const auraPadding = .03; // Fixed world-space reach on every side of the note.
     const glowPlane = new T.PlaneGeometry(1, 1);
     const hueStops = ['#47dfbb','#47bce8','#8983ee','#bb73df'].map(hex => new T.Color(hex));
     const laneMaterials = new Map();
@@ -259,8 +240,28 @@
       const halo = new T.MeshBasicMaterial({
         color:hue, side:T.BackSide, transparent:true, opacity:.14, depthWrite:false
       });
-      const bloom = new T.MeshBasicMaterial({map:glow, color:hue, side:T.DoubleSide,
-        transparent:true, opacity:.34, depthWrite:false, toneMapped:false});
+      const bloom = new T.MeshBasicMaterial({color:hue, side:T.DoubleSide,
+        transparent:true, opacity:.82, depthWrite:false, toneMapped:false});
+      // Measure distance to the crystal in metres so taps get a round halo
+      // and long notes keep the same feathered edge all the way to their tips.
+      bloom.onBeforeCompile = shader => {
+        const varyings = 'varying vec2 auraCoord; varying vec2 auraHalfSize;\n';
+        shader.uniforms.auraPadding = {value:auraPadding};
+        shader.vertexShader = varyings + shader.vertexShader.replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          auraHalfSize = .5 * vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+          auraCoord = position.xy * 2. * auraHalfSize;
+        `);
+        shader.fragmentShader = varyings + 'uniform float auraPadding;\n' +
+          shader.fragmentShader.replace('#include <color_fragment>', `
+            #include <color_fragment>
+            vec2 outside = max(abs(auraCoord) - (auraHalfSize - auraPadding), 0.);
+            float d = length(outside) / auraPadding;
+            float inner = exp(-36. * d * d);
+            float haze = exp(-4.5 * d * d);
+            diffuseColor.a *= (.52 * inner + .48 * haze) * (1. - smoothstep(.82, 1., d));
+          `);
+      };
       const result = {body, outline, halo, bloom};
       laneMaterials.set(midi, result);
       return result;
@@ -282,7 +283,7 @@
       mesh.renderOrder = 2;
       halo.renderOrder = 1;
       outline.renderOrder = 3;
-      bloom.scale.set(mesh.scale.x * 3.7, .01, 1);
+      bloom.scale.set(mesh.scale.x + 2 * auraPadding, .01, 1);
       bloom.position.copy(mesh.position);
       group.add(mesh, bloom);
       return {mesh, bloom, base};
@@ -292,7 +293,7 @@
       const {x, z} = mesh.position;
       const n = topPlane.normal;
       const exitY = -(n.x * x + n.z * z + topPlane.constant) / n.y;
-      const buffer = .025 / n.y; // Include the width of the crystal and its glow.
+      const buffer = (2 * auraPadding + mesh.scale.x) / n.y; // Include the width of the crystal and its glow.
       mesh.position.y = base + lift;
       if (lift > 0 && mesh.position.y > exitY + buffer) return false;
       // Keep GPU coordinates small for an hours-long hold. The complete stroke
@@ -300,7 +301,7 @@
       const drawLength = Math.min(length, Math.max(1, exitY - base + buffer));
       mesh.scale.y = drawLength;
       bloom.position.y = mesh.position.y + drawLength / 2;
-      bloom.scale.y = drawLength + .006;
+      bloom.scale.y = drawLength + 2 * auraPadding;
       bloom.rotation.y = Math.atan2(eye.x - x, eye.z - z);
       flowDistance.value = (now * speed / 1000) % .064;
       return true;
@@ -316,7 +317,6 @@
       score.material.dispose();
       prism.dispose();
       edges.dispose();
-      glow.dispose();
       glowPlane.dispose();
     }
     return {...stream, setView, destroy, refreshTheme() {

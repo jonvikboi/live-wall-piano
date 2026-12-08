@@ -85,15 +85,56 @@
         #include <color_fragment>
         float depth = clamp(keyPos.z/.156,0.,1.);
         ${finish}
-        float strikeReflection = keyPressure * (.14 + .72*pow(1.-depth,1.2));
+        float strikeReflection = keyPressure * (.28 + .36*pow(1.-depth,1.2));
         diffuseColor.rgb = mix(diffuseColor.rgb,keyAccent,strikeReflection);
       `);
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
-        totalEmissiveRadiance += keyAccent*keyPressure*(.008+.25*pow(1.-depth,2.5));
+        totalEmissiveRadiance += keyAccent*keyPressure*(.075+.24*pow(1.-depth,2.5));
       `);
     };
     material.customProgramCacheKey = () => key.black ? 'ebony' : 'ivory';
+  }
+
+  // Trace each model's narrow rear and wide lip into a soft-edged light map.
+  // Three octaves share the same eight footprint textures.
+  function outlineMap(T, geometry, black) {
+    geometry.computeBoundingBox();
+    const {min, max} = geometry.boundingBox;
+    const positions = geometry.attributes.position;
+    let rearLeft = max.x, rearRight = min.x;
+    for (let i = 0; i < positions.count; i++) {
+      if (positions.getZ(i) < .012) {
+        rearLeft = Math.min(rearLeft, positions.getX(i));
+        rearRight = Math.max(rearRight, positions.getX(i));
+      }
+    }
+    const shoulder = .105;
+    const points = black ? [[min.x,min.z],[max.x,min.z],[max.x,max.z],[min.x,max.z]] :
+      [[rearLeft,min.z],[rearRight,min.z],[rearRight,shoulder],[max.x,shoulder],
+       [max.x,max.z],[min.x,max.z],[min.x,shoulder],[rearLeft,shoulder]];
+    const width = max.x - min.x + .025, length = max.z - min.z + .025;
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = Math.ceil(160 * length / width);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(canvas.width / width, canvas.height / length);
+    ctx.translate(.0125 - min.x, .0125 - min.z);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    points.forEach(([x,z], i) => i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
+    ctx.closePath();
+    // Overlapping translucent strokes produce a continuous halo around the rim.
+    for (let i = 12; i > 0; i--) {
+      ctx.lineWidth = .0016 * i;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (.018 + .14 * (1-i/12)**2) + ')';
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = .0013;
+    ctx.stroke();
+    const map = new T.CanvasTexture(canvas);
+    return {map, width, length, z:(min.z + max.z)/2, y:max.y};
   }
 
   function create(container, {onPress, onRelease}) {
@@ -258,6 +299,18 @@
       scene.add(rim);
       const {shapes, nodes} = readModel(T);
       shapes.forEach(g => disposable.add(g));
+      const outlines = new Map();
+      const flareCanvas = document.createElement('canvas');
+      flareCanvas.width = flareCanvas.height = 96;
+      const brush = flareCanvas.getContext('2d');
+      const flare = brush.createRadialGradient(48,48,0,48,48,48);
+      for (const [offset, alpha] of [[0,.98],[.09,.85],[.25,.45],[.55,.13],[1,0]]) {
+        flare.addColorStop(offset, 'rgba(255,255,255,' + alpha + ')');
+      }
+      brush.fillStyle = flare;
+      brush.fillRect(0,0,96,96);
+      const flareMap = new T.CanvasTexture(flareCanvas);
+      disposable.add(flareMap);
       for (const node of nodes) {
         const key = keyList[node.extras.midi - first];
         const mat = new T.MeshStandardMaterial({
@@ -275,6 +328,41 @@
         key.mesh = mesh;
         key.tint = new T.Color();
         finishKey(mat, key);
+        let footprint = outlines.get(node.mesh);
+        if (!footprint) {
+          footprint = outlineMap(T, mesh.geometry, key.black);
+          footprint.plane = new T.PlaneGeometry(footprint.width, footprint.length);
+          disposable.add(footprint.map);
+          disposable.add(footprint.plane);
+          outlines.set(node.mesh, footprint);
+        }
+        const rimMat = new T.MeshBasicMaterial({map:footprint.map, transparent:true, depthWrite:false, toneMapped:false});
+        rimMat.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+            #include <map_fragment>
+            float core = smoothstep(.84, .99, diffuseColor.a);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .83 * core);
+          `);
+        };
+        const glowMat = new T.SpriteMaterial({map:flareMap, transparent:true, depthWrite:false,
+          blending:T.AdditiveBlending, toneMapped:false});
+        rimMat.color = glowMat.color = key.tint;
+        disposable.add(rimMat);
+        disposable.add(glowMat);
+        const outline = new T.Mesh(footprint.plane, rimMat);
+        outline.rotation.x = -Math.PI / 2;
+        outline.position.set(0, footprint.y + .00065, footprint.z);
+        const aura = new T.Sprite(glowMat);
+        aura.scale.set(.059,.044,1);
+        aura.position.set(0,footprint.y + .006,.011);
+        const lipGlow = new T.Sprite(glowMat);
+        lipGlow.scale.set(key.black ? .023 : .036,.014,1);
+        lipGlow.position.set(0,footprint.y,mesh.geometry.boundingBox.max.z);
+        key.glow = new T.Group();
+        key.glow.add(outline, aura, lipGlow);
+        key.glow.visible = false;
+        key.mesh.add(key.glow);
+        key.glowMaterials = [rimMat, glowMat];
       }
       buildCase();
       buildLettering();
@@ -341,6 +429,8 @@
         else moving = true;
         key.mesh.rotation.x = key.travel * .045;
         key.pressure.value = key.travel;
+        key.glow.visible = key.travel > 0;
+        for (const mat of key.glowMaterials) mat.opacity = Math.sqrt(key.travel) * .62;
         renderer.shadowMap.needsUpdate = true;
       }
       const trailsMoving = score.update(time);
@@ -531,6 +621,7 @@
         const key = keyList[midi-first];
         if (!key || key.down === Boolean(value)) return;
         key.down = Boolean(value);
+        if (key.down && key.mesh) key.travel = Math.max(.42, key.travel);
         key.el.classList.toggle('kb-down',key.down);
         key.el.setAttribute('aria-pressed',String(key.down));
         requestRender();
@@ -575,6 +666,7 @@
             key.travel = 0;
             key.mesh.rotation.x = 0;
             key.pressure.value = 0;
+            key.glow.visible = false;
           }
         } else requestRender();
       },

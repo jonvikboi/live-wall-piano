@@ -1,6 +1,6 @@
 # Overtone
 
-Overtone is a playable 3D piano for your browser or Windows desktop. Its 36 keys span C4 through B6. Hold a chord and a glowing block rises from each key against the sheet music. Release the chord and the blocks drift offscreen. Strike a key twice and you can see both notes. Once the last block leaves, the scene rests.
+Overtone is a playable 3D piano for your browser or Windows desktop. Its 36 keys span C4 through B6. Hold a chord and each pressed key lights up with a colored outline and halo. A matching note block rises against the sheet music, carrying its own soft halo as it leaves the key. Release the chord and the blocks drift offscreen. Strike a key twice and you can see both notes. Once the last block leaves, the scene rests.
 
 ![Overtone in dark mode with glowing notes rising from the piano](thumbnail.jpg)
 
@@ -26,7 +26,7 @@ Press **Shift + K** to open the floating panel in the bottom-right corner. From 
 | Start or stop the demo | **Enter** |
 | Close the panel, or stop the demo when the panel is closed | **Esc** |
 | Sustain notes while playing | Hold **Space**. For hands-free sustain, toggle **Sustain** in the panel. |
-| Cycle through grand, felt, and electric piano | **1** |
+| Cycle through the seven instruments | **1** |
 | Raise or lower the volume | **↑ / ↓** |
 | Rotate the piano | **← / →** or drag beside the keys |
 | Reset the camera | **Home** |
@@ -48,5 +48,5 @@ The labels use physical US-QWERTY positions. Read across a row to play a chromat
 ## Model, sound, and credits
 
 - **Keyboard.** The individual keys come from Florian Krohs’s piano-gl meshes. Overtone includes the adapted [36-key model](models/keyboard.glb) and an embedded copy for local playback. [Model credits](models/CREDITS.txt) · [MIT license](models/PIANO-GL-LICENSE.txt)
-- **Audio.** The grand and felt voices use Alexander Holm’s Salamander Grand Piano recordings. The electric piano uses a synthesized tine sound. All three run through the Web Audio API. [Recording credits and license](audio-assets/CREDITS.txt)
+- **Audio.** Grand piano uses Alexander Holm's Salamander Grand Piano recordings. Web Audio synthesizes the other six instruments locally. Soft piano has a rounded attack and gently detuned strings. Electric piano has bright tines, and Analog pad swells while held. Nylon guitar has a plucked-string decay. Vibraphone adds tremolo, and Drawbar organ sustains until release. [Recording credits and license](audio-assets/CREDITS.txt)
 - **Rendering and type.** Three.js renders the instrument and note blocks. The interface uses Instrument Sans and IBM Plex Mono. [Three.js license](vendor/THREE-LICENSE.txt) · [Instrument Sans license](fonts/Instrument-Sans-OFL.txt) · [IBM Plex Mono license](fonts/IBM-Plex-Mono-OFL.txt)
